@@ -1,16 +1,17 @@
 """Finestra "Info / About" dell'applicazione.
 
-I colori seguono il tema attivo nella finestra principale (vedi themes.py),
+I colori seguono il tema attivo nella finestra principale (vedi data/themes.py),
 così l'aspetto resta coerente con il resto dell'app.
 """
 
 import tkinter as tk
 import webbrowser
 
-from themes import THEMES
+from core import config
+from data.themes import THEMES
 
-AUTHOR = "Mizu"
-VERSION = "2.0.0"
+AUTHOR = config.__author__
+VERSION = config.__version__
 GITHUB_LABEL = "Viozenium"
 GITHUB_URL = "https://github.com/Viozenium"
 

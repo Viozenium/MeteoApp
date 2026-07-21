@@ -3,14 +3,26 @@
 # ----------------------------------------
 # Metadati dell'applicazione
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"
 __app_name__ = "Meteo App"
 __author__ = "Mizu"
 
 import os
-from dotenv import load_dotenv
+import sys
+from pathlib import Path
 
-load_dotenv()
+from dotenv import load_dotenv, set_key
+
+# Cartella in cui cercare/scrivere il file .env: quella dell'eseguibile quando
+# l'app è pacchettizzata con PyInstaller (sys.frozen), altrimenti la root del
+# progetto (così il salvataggio del tema funziona sia in sviluppo che da .exe).
+if getattr(sys, "frozen", False):
+    _BASE_DIR = Path(sys.executable).parent
+else:
+    _BASE_DIR = Path(__file__).resolve().parent.parent
+
+DOTENV_PATH = _BASE_DIR / ".env"
+load_dotenv(DOTENV_PATH)
 
 # ----------------------------------------
 # Cache e retry per le chiamate HTTP
@@ -48,3 +60,10 @@ FAVORITE_CITIES = [
 
 GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search"
 FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
+
+
+def save_default_theme(theme_name):
+    """Salva `theme_name` come DEFAULT_THEME in .env, per riproporlo al prossimo avvio."""
+    global DEFAULT_THEME
+    set_key(str(DOTENV_PATH), "DEFAULT_THEME", theme_name)
+    DEFAULT_THEME = theme_name

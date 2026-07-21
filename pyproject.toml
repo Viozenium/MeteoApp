@@ -33,4 +33,5 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-py-modules = ["main", "config", "api", "ui", "themes", "weather_codes", "info"]
+py-modules = ["main"]
+packages = ["core", "data", "ui"]

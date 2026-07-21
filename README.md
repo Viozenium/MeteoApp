@@ -11,7 +11,7 @@ L'applicazione utilizza una GUI realizzata con Tkinter per consentire all'utente
 - Cambiare l'aspetto dell'app tra tre temi (Chiaro, Scuro, Colorato) tramite tre pulsanti dedicati.
 - Aprire una finestra "Info" con i miei dettagli e il link GitHub, che adotta automaticamente i colori del tema attivo.
 
-Il modulo `api.py` recupera i dati tramite le API gratuite di Open-Meteo (geocoding + forecast), gestendo cache e retry automatici per migliorare affidabilità e prestazioni.
+Il modulo `core/api.py` recupera i dati tramite le API gratuite di Open-Meteo (geocoding + forecast), gestendo cache e retry automatici per migliorare affidabilità e prestazioni.
 Le chiamate di rete vengono eseguite in thread separati, così l'interfaccia non si blocca durante il caricamento.
 
 ### Funzionalità principali
@@ -27,14 +27,20 @@ Le chiamate di rete vengono eseguite in thread separati, così l'interfaccia non
 ### Struttura del progetto
 ```
 meteo_app/
-├── .env              # configurazione
-├── config.py         # legge .env, espone le costanti
-├── weather_codes.py  # mappatura codici meteo WMO -> testo/icona
-├── themes.py         # palette colori dei 3 temi
-├── api.py            # chiamate HTTP a Open-Meteo
-├── ui.py             # interfaccia grafica
-├── info.py           # finestra Info / About
-└── main.py           # punto di ingresso
+├── .env                    # configurazione
+├── main.py                 # punto di ingresso
+├── core/                   # configurazione e accesso ai servizi esterni
+│   ├── config.py           # legge .env, espone le costanti
+│   └── api.py              # chiamate HTTP a Open-Meteo
+├── data/                   # dati statici dell'app
+│   ├── themes.py           # palette colori dei 3 temi
+│   └── weather_codes.py    # mappatura codici meteo WMO -> testo/icona
+└── ui/                     # interfaccia grafica
+    ├── app.py              # composition root: assembla widget, styling e controller
+    ├── widgets.py          # costruzione dei widget (nessuna logica di business)
+    ├── controller.py       # orchestrazione: collega core.api ai widget
+    ├── styling.py          # applicazione dei temi grafici
+    └── info_window.py      # finestra Info / About
 ```
 
 ### Requisiti
@@ -52,7 +58,7 @@ meteo_app/
 - `CACHE_EXPIRATION`               -> durata cache in secondi (default: 3600)
 - `RETRY_COUNT`                    -> numero tentativi in caso di errore (default: 3)
 - `BACKOFF_FACTOR`                 -> ritardo tra i retry (default: 0.3)
-- `DEFAULT_THEME`                  -> tema all'avvio: chiaro / scuro / colorato (default: chiaro)
+- `DEFAULT_THEME`                  -> tema all'avvio: chiaro / scuro / colorato (default: chiaro). Aggiornato automaticamente in `.env` ogni volta che si cambia tema dai pulsanti, senza bisogno di modificarlo a mano
 - `WINDOW_WIDTH`, `WINDOW_HEIGHT`  -> dimensioni iniziali della finestra (default: 1100x750)
 - `FORECAST_DAYS`                  -> giorni di previsione richiesti all'API (default: 6)
 - `HOURLY_HOURS_SHOWN`             -> ore mostrate nella tabella oraria (default: 8)
@@ -84,7 +90,7 @@ The application uses a Tkinter-based GUI to let the user:
 - Switch the app's appearance between three themes (Light, Dark, Colored) using three dedicated buttons.
 - Open an "Info" window with my details and a GitHub link, automatically styled to match the active theme.
 
-The `api.py` module fetches data through Open-Meteo's free APIs (geocoding + forecast), handling caching and automatic retries to improve reliability and performance.
+The `core/api.py` module fetches data through Open-Meteo's free APIs (geocoding + forecast), handling caching and automatic retries to improve reliability and performance.
 Network calls run on separate threads so the UI never freezes while loading.
 
 ### Main features
@@ -142,10 +148,10 @@ This project was born out of the need for a simple but well-structured weather a
    Nessun prompt unico, una serie di richieste incrementali, una per ogni miglioramento (configurazione via `.env` e codifica `weather_codes.py`, fix di bug).
 
 6) **Come funziona il codice?**
-   L'applicazione va avviata tramite `main.py`, che assembla i vari moduli (`config`, `api`, `ui`, `themes`, `weather_codes`, `info`).
+   L'applicazione va avviata tramite `main.py`, che assembla i pacchetti `core` (configurazione e API), `data` (temi e codici meteo) e `ui` (widget, styling, controller e finestra Info).
 
 7) **Ci sono bug noti?**
-   Il problema del processo "fantasma" rimasto attivo in console dopo la chiusura, presente nelle prime versioni, è stato risolto dalla v1.2.0.
+   Il problema del processo "fantasma" rimasto attivo in console dopo la chiusura, presente nelle prime versioni, è stato risolto dalla v1.1.0.
    Al momento non ci sono bug noti.
 
 8) **Hai intenzione di sistemare eventuali bug futuri?**
@@ -157,6 +163,14 @@ This project was born out of the need for a simple but well-structured weather a
 ---
 
 ## Changelog
+
+### v2.1.0
+- Il tema scelto viene ora salvato automaticamente in `.env` (`DEFAULT_THEME`) ad ogni cambio, senza doverlo più modificare a mano per renderlo persistente al riavvio
+- Rimosso il contorno tratteggiato di focus sui pulsanti dei temi (comportamento di default di ttk, non necessario su pulsanti pensati per il solo click)
+- Corretto un bug nella tabella "Prossime ore": le ore da mostrare venivano calcolate confrontando l'orario locale della macchina con l'orario locale della città cercata, causando ore sbagliate o mancanti quando i due fusi orari differivano
+- Refactoring strutturale: il codice, prima suddiviso in più file allo stesso livello, è ora organizzato in pacchetti per responsabilità (`core/` per configurazione e API, `data/` per temi e codici meteo, `ui/` per l'interfaccia)
+- `ui.py` (che mescolava costruzione dei widget, styling e logica di caricamento dati) è stato scomposto in `ui/widgets.py` (costruzione widget), `ui/styling.py` (applicazione temi) e `ui/controller.py` (orchestrazione ricerca/caricamento meteo), con `ui/app.py` come composition root
+- `info.py` rinominato in `ui/info_window.py`; autore e versione ora letti da `core/config.py` invece di essere duplicati
 
 ### v2.0.0
 - Aggiunti 3 temi grafici (Chiaro, Scuro, Colorato)

@@ -3,7 +3,7 @@
 import requests_cache
 from retry_requests import retry
 
-import config
+from core import config
 
 cache_session = requests_cache.CachedSession(
     ".cache", expire_after=config.CACHE_EXPIRATION

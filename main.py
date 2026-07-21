@@ -2,8 +2,8 @@
 
 import tkinter as tk
 
-import config
-from ui import MeteoApp
+from core import config
+from ui.app import MeteoApp
 
 
 def meteo_window(parent, standalone=False):

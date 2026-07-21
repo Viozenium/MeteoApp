@@ -1,9 +1,8 @@
 # Cartelle generate dalla build
 dist/
 build/
-
+MeteoApp.spec
 # File generato da PyInstaller o simili
-
 
 # Altri file temporanei / editor
 __pycache__/
