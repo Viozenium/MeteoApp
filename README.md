@@ -27,20 +27,26 @@ Le chiamate di rete vengono eseguite in thread separati, così l'interfaccia non
 ### Struttura del progetto
 ```
 meteo_app/
-├── .env                    # configurazione
-├── main.py                 # punto di ingresso
-├── core/                   # configurazione e accesso ai servizi esterni
-│   ├── config.py           # legge .env, espone le costanti
-│   └── api.py              # chiamate HTTP a Open-Meteo
-├── data/                   # dati statici dell'app
-│   ├── themes.py           # palette colori dei 3 temi
-│   └── weather_codes.py    # mappatura codici meteo WMO -> testo/icona
-└── ui/                     # interfaccia grafica
-    ├── app.py              # composition root: assembla widget, styling e controller
-    ├── widgets.py          # costruzione dei widget (nessuna logica di business)
-    ├── controller.py       # orchestrazione: collega core.api ai widget
-    ├── styling.py          # applicazione dei temi grafici
-    └── info_window.py      # finestra Info / About
+├── .env                         # configurazione
+├── main.py                      # punto di ingresso
+├── core/                        # configurazione e accesso ai servizi esterni
+│   ├── config.py                # legge .env, espone le costanti
+│   └── api.py                   # chiamate HTTP a Open-Meteo
+├── data/                        # dati statici dell'app
+│   ├── themes.py                # palette colori dei 3 temi
+│   └── weather_codes.py         # mappatura codici meteo WMO -> testo/icona
+├── ui/                          # interfaccia grafica
+│   ├── app.py                   # composition root: assembla widget, styling e controller
+│   ├── widgets.py               # costruzione dei widget (nessuna logica di business)
+│   ├── controller.py            # orchestrazione: collega core.api ai widget
+│   ├── styling.py               # applicazione dei temi grafici
+│   └── info_window.py           # finestra Info / About
+└── tests/                       # test automatici (pytest)
+    ├── conftest.py              # stub di widget/thread condivisi dai test
+    ├── test_weather_codes.py
+    ├── test_api.py
+    ├── test_config.py
+    └── test_controller.py
 ```
 
 ### Requisiti
@@ -68,6 +74,13 @@ meteo_app/
 ### Utilizzo
 ```bash
 python main.py
+```
+
+### Test
+La logica di `core/api.py`, `core/config.py` e `ui/controller.py` è coperta da test automatici (pytest), che girano su stub e non richiedono un display grafico né una connessione di rete:
+```bash
+pip install -e ".[test]"
+python -m pytest
 ```
 
 ### Note
@@ -119,6 +132,13 @@ Network calls run on separate threads so the UI never freezes while loading.
 python main.py
 ```
 
+### Tests
+`core/api.py`, `core/config.py`, and `ui/controller.py` logic is covered by automated tests (pytest), running against stubs with no display or network connection required:
+```bash
+pip install -e ".[test]"
+python -m pytest
+```
+
 ### Notes
 - Searches and weather lookups run on separate threads to keep the UI responsive.
 - On network errors, the previous state is left unchanged and a descriptive message is shown.
@@ -165,6 +185,7 @@ This project was born out of the need for a simple but well-structured weather a
 ## Changelog
 
 ### v2.1.0
+- Aggiunta una suite di test automatici (pytest) per `core/api.py`, `core/config.py` e `ui/controller.py`, basata su stub e senza bisogno di display o rete (cartella `tests/`)
 - Il tema scelto viene ora salvato automaticamente in `.env` (`DEFAULT_THEME`) ad ogni cambio, senza doverlo più modificare a mano per renderlo persistente al riavvio
 - Rimosso il contorno tratteggiato di focus sui pulsanti dei temi (comportamento di default di ttk, non necessario su pulsanti pensati per il solo click)
 - Corretto un bug nella tabella "Prossime ore": le ore da mostrare venivano calcolate confrontando l'orario locale della macchina con l'orario locale della città cercata, causando ore sbagliate o mancanti quando i due fusi orari differivano

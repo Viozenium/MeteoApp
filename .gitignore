@@ -1,7 +1,7 @@
 # Cartelle generate dalla build
 dist/
 build/
-MeteoApp.spec
+*.spec
 # File generato da PyInstaller o simili
 
 # Altri file temporanei / editor
@@ -12,3 +12,6 @@ __pycache__/
 *.swp
 *.DS_Store
 *.cache.sqlite
+
+# Test
+.pytest_cache/
