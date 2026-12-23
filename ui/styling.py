@@ -47,6 +47,21 @@ def apply_theme(style, master, name, *, theme_buttons, results_list, status_labe
             style="ThemeBtnActive.TButton" if key == name else "ThemeBtn.TButton"
         )
 
+    style.configure(
+        "Vertical.TScrollbar",
+        background=colors["muted"],  # deve staccare dallo sfondo
+        troughcolor=panel_bg,
+        bordercolor=bg,
+        lightcolor=colors["muted"],
+        darkcolor=colors["muted"],
+        arrowcolor=bg,
+    )
+    style.map(
+        "Vertical.TScrollbar",
+        background=[("disabled", bg), ("active", accent)],
+        arrowcolor=[("disabled", colors["muted"]), ("active", accent_fg)],
+    )
+
     style.configure("TEntry", fieldbackground=panel_bg, foreground=fg, insertcolor=fg)
 
     style.configure(

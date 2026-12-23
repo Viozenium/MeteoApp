@@ -68,9 +68,23 @@ def build_search_bar(parent, *, on_search, on_result_selected):
         side=tk.LEFT, padx=(6, 0)
     )
 
-    results_list = tk.Listbox(parent, height=4, relief="flat", highlightthickness=1)
-    results_list.pack(fill=tk.X, pady=(0, 8))
+    results_frame = ttk.Frame(parent)
+    results_frame.pack(fill=tk.X, pady=(0, 8))
+    # exportselection=False: selezionare testo altrove non deve togliere la
+    # selezione dalla lista.
+    results_list = tk.Listbox(
+        results_frame,
+        height=4,
+        relief="flat",
+        highlightthickness=1,
+        exportselection=False,
+    )
+    scrollbar = ttk.Scrollbar(results_frame, command=results_list.yview)
+    results_list.configure(yscrollcommand=scrollbar.set)
+    scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+    results_list.pack(side=tk.LEFT, fill=tk.X, expand=True)
     results_list.bind("<Double-Button-1>", on_result_selected)
+    results_list.bind("<Return>", on_result_selected)
 
     return search_var, results_list
 
@@ -136,7 +150,7 @@ def build_forecast_tables(parent):
         height=8,
     )
     for col, text, w in (
-        ("giorno", "Giorno", 70),
+        ("giorno", "Giorno", 80),
         ("min", "Min", 50),
         ("max", "Max", 50),
         ("meteo", "Meteo", 140),

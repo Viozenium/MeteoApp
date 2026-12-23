@@ -43,6 +43,9 @@ class FakeListbox:
     def insert(self, index, value):
         self.items.append(value)
 
+    def selection_set(self, index):
+        self._selection = (index,)
+
     def curselection(self):
         return self._selection
 

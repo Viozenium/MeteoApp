@@ -20,6 +20,9 @@ AUTHOR = config.__author__
 VERSION = config.__version__
 GITHUB_LABEL = "Viozenium"
 GITHUB_URL = "https://github.com/Viozenium"
+# Attribuzione e link richiesti dalla licenza dei dati (CC BY 4.0).
+WEATHER_DATA_LABEL = "Open-Meteo.com (CC BY 4.0)"
+WEATHER_DATA_URL = "https://open-meteo.com/en/licence"
 
 
 def _darken(hex_color, factor=0.85):
@@ -42,7 +45,7 @@ def show_info_window(parent, theme_name="scuro"):
 
     info_win = tk.Toplevel(parent)
     info_win.title("Info")
-    info_win.geometry("360x260")
+    info_win.geometry("360x300")
     info_win.resizable(False, False)
     info_win.configure(bg=bg)
     if parent.winfo_viewable():
@@ -68,7 +71,7 @@ def show_info_window(parent, theme_name="scuro"):
     body = tk.Frame(info_win, bg=bg, padx=28, pady=20)
     body.pack(fill="both", expand=True)
 
-    def row(label, value):
+    def row(label, value, url=None):
         f = tk.Frame(body, bg=bg)
         f.pack(fill="x", pady=5)
         tk.Label(
@@ -80,37 +83,25 @@ def show_info_window(parent, theme_name="scuro"):
             width=10,
             anchor="w",
         ).pack(side="left")
-        tk.Label(
-            f, text=value, font=("Courier New", 10, "bold"), bg=bg, fg=fg, anchor="w"
-        ).pack(side="left")
+        value_label = tk.Label(
+            f,
+            text=value,
+            font=("Courier New", 10, "bold"),
+            bg=bg,
+            fg=highlight if url else fg,
+            anchor="w",
+        )
+        value_label.pack(side="left")
+        if url:
+            value_label.config(cursor="hand2")
+            value_label.bind("<Button-1>", lambda e: webbrowser.open(url))
+            value_label.bind("<Enter>", lambda e: value_label.config(fg=fg))
+            value_label.bind("<Leave>", lambda e: value_label.config(fg=highlight))
 
     row("Author", AUTHOR)
     row("Version", VERSION)
-
-    f = tk.Frame(body, bg=bg)
-    f.pack(fill="x", pady=5)
-    tk.Label(
-        f,
-        text="GitHub",
-        font=("Courier New", 10),
-        bg=bg,
-        fg=muted,
-        width=10,
-        anchor="w",
-    ).pack(side="left")
-    link = tk.Label(
-        f,
-        text=GITHUB_LABEL,
-        font=("Courier New", 10, "bold"),
-        bg=bg,
-        fg=highlight,
-        cursor="hand2",
-        anchor="w",
-    )
-    link.pack(side="left")
-    link.bind("<Button-1>", lambda e: webbrowser.open(GITHUB_URL))
-    link.bind("<Enter>", lambda e: link.config(fg=fg))
-    link.bind("<Leave>", lambda e: link.config(fg=highlight))
+    row("GitHub", GITHUB_LABEL, url=GITHUB_URL)
+    row("Dati", WEATHER_DATA_LABEL, url=WEATHER_DATA_URL)
 
     tk.Frame(info_win, bg=divider, height=1).pack(fill="x")
     tk.Button(

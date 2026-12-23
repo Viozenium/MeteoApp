@@ -84,8 +84,9 @@ class WeatherController:
                 + (f" - {country}" if country else "")
             )
             self.widgets.results_list.insert(tk.END, label)
+        self.widgets.results_list.selection_set(0)
         self.set_status(
-            f"{len(results)} risultati trovati. Doppio clic per selezionare."
+            f"{len(results)} risultati trovati. Doppio clic o Invio per selezionare."
         )
 
     def on_result_selected(self, event=None):
@@ -186,7 +187,8 @@ class WeatherController:
 
         giorni = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"]
         for i, d in enumerate(dates):
-            day_label = giorni[datetime.fromisoformat(d).weekday()]
+            day = datetime.fromisoformat(d)
+            day_label = f"{giorni[day.weekday()]} {day.strftime('%d/%m')}"
             desc, icon = describe_weather(codes[i])
             tree.insert(
                 "",

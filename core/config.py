@@ -4,7 +4,7 @@
 # Metadati dell'applicazione
 
 # Unico punto in cui aggiornare la versione: pyproject.toml la legge da qui.
-__version__ = "2.1.1"
+__version__ = "2.2.0"
 __app_name__ = "Meteo App"
 __author__ = "Mizu"
 

@@ -9,7 +9,7 @@ L'applicazione utilizza una GUI realizzata con Tkinter per consentire all'utente
 - Cercare una città qualsiasi tramite il servizio di geocoding gratuito di Open-Meteo, oppure selezionarne una rapidamente tra le città preferite (Roma, Tokyo, New York).
 - Visualizzare il meteo corrente (temperatura, percepita, umidità, vento) e le previsioni nelle ore e nei giorni successivi, mostrate in tabelle.
 - Cambiare l'aspetto dell'app tra tre temi (Chiaro, Scuro, Colorato) tramite tre pulsanti dedicati.
-- Aprire una finestra "Info" con i miei dettagli e il link GitHub, che adotta automaticamente i colori del tema attivo.
+- Aprire una finestra "Info" con i miei dettagli, il link GitHub e l'attribuzione dei dati a Open-Meteo, che adotta automaticamente i colori del tema attivo.
 
 Il modulo `core/api.py` recupera i dati tramite le API gratuite di Open-Meteo (geocoding + forecast), gestendo cache e retry automatici per migliorare affidabilità e prestazioni.
 Le chiamate di rete vengono eseguite in thread separati, così l'interfaccia non si blocca durante il caricamento.
@@ -107,7 +107,7 @@ The application uses a Tkinter-based GUI to let the user:
 - Search for any city via Open-Meteo's free geocoding service, or quickly pick one from the favorite cities (Rome, Tokyo, New York).
 - View current weather (temperature, feels-like, humidity, wind) and upcoming hourly/daily forecasts, shown in tables.
 - Switch the app's appearance between three themes (Light, Dark, Colored) using three dedicated buttons.
-- Open an "Info" window with my details and a GitHub link, automatically styled to match the active theme.
+- Open an "Info" window with my details, a GitHub link and the Open-Meteo data attribution, automatically styled to match the active theme.
 
 The `core/api.py` module fetches data through Open-Meteo's free APIs (geocoding + forecast), handling caching and automatic retries to improve reliability and performance.
 Network calls run on separate threads so the UI never freezes while loading.
@@ -195,6 +195,12 @@ This project was born out of the need for a simple but well-structured weather a
 ---
 
 ## Changelog
+
+### v2.2.0
+- Aggiunta la barra di scorrimento ai risultati della ricerca, che possono essere più di quelli visibili
+- I risultati si aprono anche con Invio, oltre che con il doppio clic; il primo è già selezionato
+- La tabella "Prossimi giorni" mostra anche la data (es. "Ven 24/07")
+- Aggiunta l'attribuzione dei dati a Open-Meteo nella finestra "Info"
 
 ### v2.1.1
 - Corretti i messaggi di errore di rete, che non venivano mai mostrati: l'app restava ferma su "Caricamento..." o "Ricerca in corso..."

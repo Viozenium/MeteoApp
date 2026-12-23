@@ -84,9 +84,8 @@ def test_update_hourly_falls_back_to_now_without_current_time(
     assert hours_shown == [soon.strftime("%H:%M"), later.strftime("%H:%M")]
 
 
-def test_update_daily_maps_dates_to_italian_weekday_labels(fake_master, fake_widgets):
+def test_update_daily_shows_italian_weekday_and_date(fake_master, fake_widgets):
     ctrl = make_controller(fake_master, fake_widgets)
-    giorni = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"]
     dates = ["2026-07-24", "2026-07-25"]
     data = {
         "daily": {
@@ -100,7 +99,7 @@ def test_update_daily_maps_dates_to_italian_weekday_labels(fake_master, fake_wid
     ctrl._update_daily(data)
 
     days_shown = [row[0] for row in fake_widgets.daily_tree.rows]
-    assert days_shown == [giorni[datetime.fromisoformat(d).weekday()] for d in dates]
+    assert days_shown == ["Ven 24/07", "Sab 25/07"]
 
 
 def test_on_search_populates_results_list(fake_master, fake_widgets, monkeypatch):
@@ -307,3 +306,18 @@ def test_null_values_are_shown_as_dashes(fake_master, fake_widgets):
     assert "--°C" in fake_widgets.temp_label.text
     assert fake_widgets.hourly_tree.rows[0][1] == "--°C"
     assert fake_widgets.daily_tree.rows[0][1:3] == ("--°C", "--°C")
+
+
+def test_first_search_result_is_preselected(fake_master, fake_widgets, monkeypatch):
+    """Così dalla lista basta premere Invio per aprire il primo risultato."""
+    monkeypatch.setattr(
+        controller_module.api,
+        "geocode_city",
+        lambda query: [{"name": "Roma"}, {"name": "Romania"}],
+    )
+    ctrl = make_controller(fake_master, fake_widgets)
+    fake_widgets.search_var.set("Roma")
+
+    ctrl.on_search()
+
+    assert fake_widgets.results_list.curselection() == (0,)
