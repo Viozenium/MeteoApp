@@ -58,6 +58,11 @@ def apply_theme(style, master, name, *, theme_buttons, results_list, status_labe
     )
     style.configure("Treeview.Heading", background=accent, foreground=accent_fg)
     style.map(
+        "Treeview.Heading",
+        background=[("active", accent)],
+        foreground=[("active", accent_fg)],
+    )
+    style.map(
         "Treeview",
         background=[("selected", accent)],
         foreground=[("selected", accent_fg)],

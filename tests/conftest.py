@@ -49,16 +49,22 @@ class FakeListbox:
 
 class FakeTree:
     def __init__(self):
-        self.rows = []
+        self._rows_by_id = {}
+        self._next_id = 0
+
+    @property
+    def rows(self):
+        return list(self._rows_by_id.values())
 
     def get_children(self):
-        return list(range(len(self.rows)))
+        return tuple(self._rows_by_id)
 
     def delete(self, row_id):
-        pass
+        del self._rows_by_id[row_id]
 
     def insert(self, parent, index, values):
-        self.rows.append(values)
+        self._rows_by_id[self._next_id] = values
+        self._next_id += 1
 
 
 class FakeMaster:
@@ -66,6 +72,17 @@ class FakeMaster:
 
     def after(self, delay, callback):
         callback()
+
+
+class DeferredMaster:
+    """Accoda i callback di .after(), che il test esegue quando (e nell'ordine in
+    cui) vuole: come in Tk, girano dopo la fine della funzione che li ha creati."""
+
+    def __init__(self):
+        self.callbacks = []
+
+    def after(self, delay, callback):
+        self.callbacks.append(callback)
 
 
 @pytest.fixture
@@ -87,6 +104,11 @@ def fake_widgets():
 @pytest.fixture
 def fake_master():
     return FakeMaster()
+
+
+@pytest.fixture
+def deferred_master():
+    return DeferredMaster()
 
 
 @pytest.fixture(autouse=True)

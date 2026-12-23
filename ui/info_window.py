@@ -4,8 +4,14 @@ I colori seguono il tema attivo nella finestra principale (vedi data/themes.py),
 così l'aspetto resta coerente con il resto dell'app.
 """
 
+import sys
 import tkinter as tk
 import webbrowser
+from pathlib import Path
+
+if __name__ == "__main__":
+    # Eseguito direttamente come script: rende importabili core e data.
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from core import config
 from data.themes import THEMES
@@ -39,7 +45,9 @@ def show_info_window(parent, theme_name="scuro"):
     info_win.geometry("360x260")
     info_win.resizable(False, False)
     info_win.configure(bg=bg)
-    info_win.transient(parent)
+    if parent.winfo_viewable():
+        # Su Windows una finestra transient di un parent nascosto resta invisibile.
+        info_win.transient(parent)
     info_win.grab_set()
 
     def close():
@@ -126,5 +134,5 @@ def show_info_window(parent, theme_name="scuro"):
 if __name__ == "__main__":
     root = tk.Tk()
     root.withdraw()
-    show_info_window(root, theme_name="scuro")
-    root.mainloop()
+    root.wait_window(show_info_window(root, theme_name="scuro"))
+    root.destroy()

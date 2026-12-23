@@ -16,9 +16,15 @@ def meteo_window(parent, standalone=False):
     win = tk.Toplevel(parent)
     win.title("Meteo App")
     win.geometry(f"{config.WINDOW_WIDTH}x{config.WINDOW_HEIGHT}")
-    win.minsize(680, 480)
 
     MeteoApp(win)
+
+    # Altezza minima = quella richiesta dal contenuto, se lo schermo la consente.
+    win.update_idletasks()
+    win.minsize(
+        max(680, win.winfo_reqwidth()),
+        min(win.winfo_reqheight(), win.winfo_screenheight() - 80),
+    )
 
     def on_close():
         win.destroy()
@@ -30,8 +36,13 @@ def meteo_window(parent, standalone=False):
     return win
 
 
-if __name__ == "__main__":
+def main():
+    """Avvia l'app da sola (usata anche dal comando `meteo-app`)."""
     app = tk.Tk()
     app.withdraw()
-    win = meteo_window(app, standalone=True)
+    meteo_window(app, standalone=True)
     app.mainloop()
+
+
+if __name__ == "__main__":
+    main()

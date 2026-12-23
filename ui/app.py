@@ -45,4 +45,9 @@ class MeteoApp(ttk.Frame):
         )
         self.current_theme = name
         if persist:
-            config.save_default_theme(name)
+            try:
+                config.save_default_theme(name)
+            except OSError as e:
+                self.controller.set_status(
+                    f"Tema applicato, ma non salvato per il prossimo avvio: {e}"
+                )

@@ -151,7 +151,7 @@ def build_forecast_tables(parent):
 def build_status_bar(parent):
     status_var = tk.StringVar(value="Pronto.")
     status_label = ttk.Label(parent, textvariable=status_var)
-    status_label.pack(anchor="w", pady=(8, 0))
+    status_label.pack(side=tk.BOTTOM, anchor="w", pady=(8, 0))
     return status_var, status_label
 
 
@@ -166,6 +166,9 @@ def build_all(
     on_info,
 ):
     """Costruisce tutti i widget dell'app e restituisce i riferimenti utili a controller/styling."""
+    # Per prima: pack toglie spazio agli ultimi widget inseriti, e la barra di
+    # stato deve restare visibile anche quando la finestra è piccola.
+    status_var, status_label = build_status_bar(parent)
     theme_buttons = build_header(parent, on_theme_select=on_theme_select, on_info=on_info)
     search_var, results_list = build_search_bar(
         parent, on_search=on_search, on_result_selected=on_result_selected
@@ -173,7 +176,6 @@ def build_all(
     build_favorites(parent, favorites=favorites, on_select_city=on_select_city)
     city_label, temp_label, detail_label = build_current_panel(parent)
     hourly_tree, daily_tree = build_forecast_tables(parent)
-    status_var, status_label = build_status_bar(parent)
 
     return AppWidgets(
         theme_buttons=theme_buttons,

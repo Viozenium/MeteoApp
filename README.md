@@ -27,10 +27,11 @@ Le chiamate di rete vengono eseguite in thread separati, così l'interfaccia non
 ### Struttura del progetto
 ```
 meteo_app/
-├── .env                         # configurazione
+├── .env.example                 # esempio di configurazione (facoltativa)
+├── pyproject.toml               # metadati, dipendenze e comando meteo-app
 ├── main.py                      # punto di ingresso
 ├── core/                        # configurazione e accesso ai servizi esterni
-│   ├── config.py                # legge .env, espone le costanti
+│   ├── config.py                # legge .env, espone le costanti e la versione
 │   └── api.py                   # chiamate HTTP a Open-Meteo
 ├── data/                        # dati statici dell'app
 │   ├── themes.py                # palette colori dei 3 temi
@@ -50,7 +51,7 @@ meteo_app/
 ```
 
 ### Requisiti
-1. Python 3.x
+1. Python 3.11 o superiore
 2. Connessione internet attiva per il recupero dei dati meteo
 
 #### Librerie necessarie
@@ -61,6 +62,8 @@ meteo_app/
 - python-dotenv
 
 ### Configurazione (file `.env`)
+Il file `.env` è facoltativo e non è incluso nel repository: senza, l'app usa i valori predefiniti. Per personalizzarla, copia `.env.example` in `.env` e modifica i valori. Se un numero non è valido viene usato il suo valore predefinito.
+
 - `CACHE_EXPIRATION`               -> durata cache in secondi (default: 3600)
 - `RETRY_COUNT`                    -> numero tentativi in caso di errore (default: 3)
 - `BACKOFF_FACTOR`                 -> ritardo tra i retry (default: 0.3)
@@ -73,8 +76,10 @@ meteo_app/
 
 ### Utilizzo
 ```bash
+pip install -e .
 python main.py
 ```
+Dopo l'installazione l'app si può avviare anche con il comando `meteo-app`.
 
 ### Test
 La logica di `core/api.py`, `core/config.py` e `ui/controller.py` è coperta da test automatici (pytest), che girano su stub e non richiedono un display grafico né una connessione di rete:
@@ -85,7 +90,8 @@ python -m pytest
 
 ### Note
 - Le ricerche e i caricamenti meteo girano in thread separati per non bloccare l'interfaccia.
-- In caso di errore di rete, lo stato precedente non viene alterato e viene mostrato un messaggio descrittivo.
+- In caso di errore di rete, i dati già visualizzati non vengono alterati e viene mostrato un messaggio descrittivo.
+- Se i dati provengono dalla cache, la barra di stato indica quando sono stati scaricati.
 
 ### Motivazione
 Questo progetto nasce dall'esigenza di avere un'app meteo semplice ma ben strutturata, capace di cercare qualsiasi città senza dover modificare il codice ogni volta.
@@ -117,7 +123,7 @@ Network calls run on separate threads so the UI never freezes while loading.
 - Code organized following the Separation of Concerns principle (see "Project structure")
 
 ### Requirements
-1. Python 3.x
+1. Python 3.11 or later
 2. Active internet connection to fetch weather data
 
 #### Required libraries
@@ -127,10 +133,15 @@ Network calls run on separate threads so the UI never freezes while loading.
 - retry-requests
 - python-dotenv
 
+### Configuration
+The `.env` file is optional and not included in the repository: without it, the app uses its default values. To customize it, copy `.env.example` to `.env` and edit the values. Invalid numbers fall back to their default.
+
 ### Usage
 ```bash
+pip install -e .
 python main.py
 ```
+Once installed, the app can also be started with the `meteo-app` command.
 
 ### Tests
 `core/api.py`, `core/config.py`, and `ui/controller.py` logic is covered by automated tests (pytest), running against stubs with no display or network connection required:
@@ -141,7 +152,8 @@ python -m pytest
 
 ### Notes
 - Searches and weather lookups run on separate threads to keep the UI responsive.
-- On network errors, the previous state is left unchanged and a descriptive message is shown.
+- On network errors, the data already on screen is left unchanged and a descriptive message is shown.
+- When data comes from the cache, the status bar shows when it was downloaded.
 
 ### Motivation
 This project was born out of the need for a simple but well-structured weather app, able to search any city without ever touching the code again.
@@ -183,6 +195,23 @@ This project was born out of the need for a simple but well-structured weather a
 ---
 
 ## Changelog
+
+### v2.1.1
+- Corretti i messaggi di errore di rete, che non venivano mai mostrati: l'app restava ferma su "Caricamento..." o "Ricerca in corso..."
+- Corretta la sovrapposizione di richieste ravvicinate: due ricerche mescolavano i risultati (aprendo la città sbagliata) e, cliccando due città di seguito, poteva restare visibile la prima. Ora conta solo l'ultima richiesta
+- Corretto il comando `meteo-app`, che andava in errore all'avvio
+- La barra di stato indica quando i dati provengono dalla cache e quando sono stati scaricati, invece di mostrare sempre l'ora attuale
+- La cache viene salvata sempre nella cartella dell'app (accanto a `.env`), non più in quella di avvio; se il file non è utilizzabile viene usata la memoria
+- Un numero mancante o non valido in `.env` non blocca più l'avvio: viene usato il valore predefinito
+- Se il tema non può essere salvato, l'app lo segnala nella barra di stato
+- La tabella "Prossime ore" non mostra più ore già passate quando non ce ne sono altre disponibili
+- I valori mancanti vengono mostrati come `--` invece di `None`
+- Le intestazioni delle tabelle restano leggibili al passaggio del mouse
+- L'altezza minima della finestra si adatta al contenuto e la barra di stato resta sempre visibile
+- La finestra "Info" si può aprire anche da sola (`python ui/info_window.py`)
+- `.env` non è più incluso nel repository, perché l'app lo riscrive a ogni cambio tema: al suo posto c'è `.env.example`
+- La versione è ora definita solo in `core/config.py`, da cui la legge anche `pyproject.toml`
+- Aggiunti test di regressione per i bug corretti
 
 ### v2.1.0
 - Aggiunta una suite di test automatici (pytest) per `core/api.py`, `core/config.py` e `ui/controller.py`, basata su stub e senza bisogno di display o rete (cartella `tests/`)

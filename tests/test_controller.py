@@ -3,7 +3,7 @@ dati meteo nei widget e il collegamento con core.api, usando gli stub definiti
 in conftest.py al posto di widget Tk e thread reali.
 """
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import ui.controller as controller_module
 from ui.controller import WeatherController
@@ -175,3 +175,135 @@ def test_on_result_selected_loads_the_selected_city(
 
     assert calls["coords"] == (41.9, 12.5)
     assert fake_widgets.city_label.text == "Roma, Italia"
+
+
+def raise_network_error(*args):
+    raise RuntimeError("rete non disponibile")
+
+
+def test_search_error_is_shown_when_callback_runs_later(
+    deferred_master, fake_widgets, monkeypatch
+):
+    monkeypatch.setattr(controller_module.api, "geocode_city", raise_network_error)
+    ctrl = make_controller(deferred_master, fake_widgets)
+    fake_widgets.search_var.set("Roma")
+
+    ctrl.on_search()
+    deferred_master.callbacks.pop()()
+
+    assert "rete non disponibile" in fake_widgets.status_var.get()
+
+
+def test_load_error_is_shown_when_callback_runs_later(
+    deferred_master, fake_widgets, monkeypatch
+):
+    dialogs = []
+    monkeypatch.setattr(controller_module.api, "fetch_weather", raise_network_error)
+    monkeypatch.setattr(
+        controller_module.messagebox,
+        "showerror",
+        lambda title, message, **kwargs: dialogs.append(message),
+    )
+    ctrl = make_controller(deferred_master, fake_widgets)
+
+    ctrl.load_city("Roma", 41.9, 12.5, "Italia")
+    deferred_master.callbacks.pop()()
+
+    assert "rete non disponibile" in fake_widgets.status_var.get()
+    assert len(dialogs) == 1 and "rete non disponibile" in dialogs[0]
+
+
+def test_late_result_of_an_older_search_is_ignored(
+    deferred_master, fake_widgets, monkeypatch
+):
+    monkeypatch.setattr(
+        controller_module.api, "geocode_city", lambda query: [{"name": query}]
+    )
+    ctrl = make_controller(deferred_master, fake_widgets)
+    for query in ("Roma", "Tokyo"):
+        fake_widgets.search_var.set(query)
+        ctrl.on_search()
+
+    for callback in reversed(deferred_master.callbacks):  # Roma risponde per ultima
+        callback()
+
+    assert fake_widgets.results_list.items == ["Tokyo"]
+    assert ctrl.search_results == [{"name": "Tokyo"}]
+
+
+def test_new_search_replaces_previous_results(fake_master, fake_widgets, monkeypatch):
+    monkeypatch.setattr(
+        controller_module.api, "geocode_city", lambda query: [{"name": query}]
+    )
+    ctrl = make_controller(fake_master, fake_widgets)
+    for query in ("Roma", "Tokyo"):
+        fake_widgets.search_var.set(query)
+        ctrl.on_search()
+
+    assert fake_widgets.results_list.items == ["Tokyo"]
+
+
+def test_late_weather_of_an_older_city_is_ignored(
+    deferred_master, fake_widgets, monkeypatch
+):
+    monkeypatch.setattr(
+        controller_module.api, "fetch_weather", lambda lat, lon: {"current": {}}
+    )
+    ctrl = make_controller(deferred_master, fake_widgets)
+    ctrl.load_city("Roma", 41.9, 12.5, "")
+    ctrl.load_city("Tokyo", 35.6, 139.7, "")
+
+    for callback in reversed(deferred_master.callbacks):
+        callback()
+
+    assert fake_widgets.city_label.text == "Tokyo"
+
+
+def test_status_shows_when_cached_data_was_downloaded(fake_master, fake_widgets):
+    ctrl = make_controller(fake_master, fake_widgets)
+    cached_at = datetime(2026, 7, 24, 12, 0, tzinfo=timezone.utc)
+
+    ctrl._update_ui("Roma", "Italia", {"cached_at": cached_at})
+
+    expected = cached_at.astimezone().strftime("%d/%m alle %H:%M")
+    assert expected in fake_widgets.status_var.get()
+
+
+def test_update_hourly_shows_nothing_when_all_hours_are_past(fake_master, fake_widgets):
+    ctrl = make_controller(fake_master, fake_widgets)
+    data = {
+        "current": {"time": "2026-07-24T23:15"},
+        "hourly": {
+            "time": ["2026-07-24T22:00", "2026-07-24T23:00"],
+            "temperature_2m": [20, 21],
+            "weather_code": [0, 0],
+        },
+    }
+
+    ctrl._update_hourly(data)
+
+    assert fake_widgets.hourly_tree.rows == []
+
+
+def test_null_values_are_shown_as_dashes(fake_master, fake_widgets):
+    ctrl = make_controller(fake_master, fake_widgets)
+    data = {
+        "current": {"time": "2026-07-24T14:00", "temperature_2m": None},
+        "hourly": {
+            "time": ["2026-07-24T14:00"],
+            "temperature_2m": [None],
+            "weather_code": [None],
+        },
+        "daily": {
+            "time": ["2026-07-24"],
+            "temperature_2m_min": [None],
+            "temperature_2m_max": [None],
+            "weather_code": [None],
+        },
+    }
+
+    ctrl._update_ui("Roma", "Italia", data)
+
+    assert "--°C" in fake_widgets.temp_label.text
+    assert fake_widgets.hourly_tree.rows[0][1] == "--°C"
+    assert fake_widgets.daily_tree.rows[0][1:3] == ("--°C", "--°C")

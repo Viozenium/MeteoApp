@@ -2,6 +2,7 @@
 dist/
 build/
 *.spec
+*.egg-info/
 # File generato da PyInstaller o simili
 
 # Altri file temporanei / editor
@@ -15,3 +16,6 @@ __pycache__/
 
 # Test
 .pytest_cache/
+
+# Configurazione locale (riscritta dall'app a ogni cambio tema)
+.env
